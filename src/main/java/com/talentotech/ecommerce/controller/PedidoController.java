@@ -3,6 +3,7 @@ package com.talentotech.ecommerce.controller;
 import com.talentotech.ecommerce.dto.PedidoRequest;
 import com.talentotech.ecommerce.dto.PedidoResponse;
 import com.talentotech.ecommerce.service.PedidoService;
+import com.talentotech.ecommerce.dto.EstadoPedidoRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,4 +45,22 @@ public class PedidoController {
         return ResponseEntity.ok(
                 pedidoService.obtenerPorId(id));
     }
+
+    @GetMapping("/usuario/{usuarioId}")
+    public ResponseEntity<List<PedidoResponse>> listarPorUsuario(
+            @PathVariable Long usuarioId) {
+
+        return ResponseEntity.ok(
+                pedidoService.listarPorUsuario(usuarioId));
+    }
+
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<PedidoResponse> actualizarEstado(
+            @PathVariable Long id,
+            @RequestBody EstadoPedidoRequest request) {
+
+        return ResponseEntity.ok(
+                pedidoService.actualizarEstado(id, request.estado()));
+    }
+
 }

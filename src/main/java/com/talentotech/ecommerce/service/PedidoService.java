@@ -167,4 +167,82 @@ public class PedidoService {
                 detalles
         );
     }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> listarPorUsuario(Long usuarioId) {
+
+        if (!usuarioRepository.existsById(usuarioId)) {
+            throw new UsuarioNoEncontradoException(
+                    "Usuario no encontrado: " + usuarioId);
+        }
+
+        List<PedidoResponse> respuesta = new ArrayList<>();
+
+        for (Pedido pedido : pedidoRepository.findByUsuarioId(usuarioId)) {
+            respuesta.add(armarRespuesta(pedido));
+        }
+
+        return respuesta;
+    }
+
+    private boolean esTransicionValida(
+            EstadoPedido actual,
+            EstadoPedido nuevo) {
+
+        return switch (actual) {
+
+            case CONFIRMADO ->
+                    nuevo == EstadoPedido.ENVIADO ||
+                            nuevo == EstadoPedido.CANCELADO;
+
+            case ENVIADO ->
+                    nuevo == EstadoPedido.ENTREGADO;
+
+            default -> false;
+        };
+    }
+
+    @Transactional
+    public PedidoResponse actualizarEstado(
+            Long id, EstadoPedido nuevoEstado) {
+
+        if (nuevoEstado == null) {
+            throw new IllegalArgumentException(
+                    "Debe indicar un estado.");
+        }
+
+        Pedido pedido = pedidoRepository.findById(id)
+                .orElseThrow(() ->
+                        new PedidoNoEncontradoException(
+                                "Pedido no encontrado: " + id));
+
+        EstadoPedido estadoActual = pedido.getEstado();
+
+        if (!esTransicionValida(estadoActual, nuevoEstado)) {
+            throw new IllegalArgumentException(
+                    "No se puede cambiar el estado de "
+                            + estadoActual + " a " + nuevoEstado);
+        }
+
+        // Restituir stock si se cancela el pedido
+        if (nuevoEstado == EstadoPedido.CANCELADO) {
+
+            for (DetallePedido detalle : pedido.getDetalles()) {
+
+                Producto producto = detalle.getProducto();
+
+                producto.setStock(
+                        producto.getStock() + detalle.getCantidad());
+
+                productoRepository.save(producto);
+            }
+        }
+
+        pedido.setEstado(nuevoEstado);
+
+        pedidoRepository.save(pedido);
+
+        return armarRespuesta(pedido);
+    }
+
 }
