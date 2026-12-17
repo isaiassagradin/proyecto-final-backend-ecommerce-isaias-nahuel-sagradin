@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -60,4 +61,20 @@ public class ProductoController {
         productoService.eliminarProducto(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/categoria/{categoriaId}")
+    public ResponseEntity<List<Producto>> listarPorCategoria(
+            @PathVariable Long categoriaId) {
+
+        return ResponseEntity.ok(
+                productoService.listarPorCategoria(categoriaId));
+    }
+
+    @GetMapping("/inventario/valor")
+    public ResponseEntity<BigDecimal> calcularValorInventario() {
+
+        return ResponseEntity.ok(
+                productoService.calcularValorInventario());
+    }
+
 }

@@ -3,6 +3,8 @@ package com.talentotech.ecommerce.service;
 import com.talentotech.ecommerce.model.Producto;
 import com.talentotech.ecommerce.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 import java.util.List;
 import com.talentotech.ecommerce.exception.ProductoNoEncontradoException;
 import com.talentotech.ecommerce.model.Categoria;
@@ -83,6 +85,28 @@ public class ProductoService {
         }
 
         return categoriaService.buscarPorId(categoriaId);
+    }
+
+    public List<Producto> listarPorCategoria(Long categoriaId) {
+
+        validarCategoria(categoriaId);
+
+        return productoRepository.findByCategoriaId(categoriaId);
+    }
+
+    public BigDecimal calcularValorInventario() {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Producto producto : productoRepository.findAll()) {
+
+            BigDecimal subtotal = producto.getPrecio()
+                    .multiply(BigDecimal.valueOf(producto.getStock()));
+
+            total = total.add(subtotal);
+        }
+
+        return total;
     }
 
 }
