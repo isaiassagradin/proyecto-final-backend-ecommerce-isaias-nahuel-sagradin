@@ -1,5 +1,6 @@
 package com.talentotech.ecommerce.service;
 
+import com.talentotech.ecommerce.exception.UsuarioNoEncontradoException;
 import com.talentotech.ecommerce.model.Usuario;
 import com.talentotech.ecommerce.model.RolUsuario;
 import com.talentotech.ecommerce.repository.UsuarioRepository;
@@ -21,10 +22,12 @@ public class UsuarioService {
     }
 
     public Usuario buscarPorId(Long id) {
+
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Usuario no encontrado: " + id
-                ));
+                .orElseThrow(() ->
+                        new UsuarioNoEncontradoException(
+                                "Usuario no encontrado: " + id
+                        ));
     }
 
     public Usuario crearUsuario(Usuario usuario) {
