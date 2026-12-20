@@ -9,5 +9,6 @@ public interface ProductoRepository
 
     List<Producto> findByNombreContainingIgnoreCase(String nombre);
     List<Producto> findByCategoriaId(Long categoriaId);
+    boolean existsByCategoriaId(Long categoriaId);
 
 }

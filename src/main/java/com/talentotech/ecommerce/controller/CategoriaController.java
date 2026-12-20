@@ -30,4 +30,31 @@ public class CategoriaController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(categoriaService.crearCategoria(categoria));
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Categoria> buscarPorId(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                categoriaService.buscarPorId(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Categoria> actualizarCategoria(
+            @PathVariable Long id,
+            @RequestBody Categoria categoria) {
+
+        return ResponseEntity.ok(
+                categoriaService.actualizarCategoria(id, categoria));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminarCategoria(
+            @PathVariable Long id) {
+
+        categoriaService.eliminarCategoria(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
