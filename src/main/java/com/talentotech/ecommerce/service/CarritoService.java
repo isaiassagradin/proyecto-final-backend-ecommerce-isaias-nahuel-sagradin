@@ -19,15 +19,18 @@ public class CarritoService {
     private final CarritoRepository carritoRepository;
     private final UsuarioService usuarioService;
     private final ProductoService productoService;
+    private final PedidoService pedidoService;
 
     public CarritoService(
             CarritoRepository carritoRepository,
             UsuarioService usuarioService,
-            ProductoService productoService) {
+            ProductoService productoService,
+            PedidoService pedidoService) {
 
         this.carritoRepository = carritoRepository;
         this.usuarioService = usuarioService;
         this.productoService = productoService;
+        this.pedidoService = pedidoService;
     }
 
     @Transactional(readOnly = true)
@@ -254,4 +257,41 @@ public class CarritoService {
                 total
         );
     }
+
+    @Transactional
+    public PedidoResponse confirmarCompra(Long usuarioId) {
+
+        Carrito carrito = obtenerCarritoActivo(usuarioId);
+
+        if (carrito.getItems().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "El carrito esta vacio"
+            );
+        }
+
+        List<DetallePedidoRequest> detalles =
+                new ArrayList<>();
+
+        for (CarritoItem item : carrito.getItems()) {
+
+            detalles.add(new DetallePedidoRequest(
+                    item.getProducto().getId(),
+                    item.getCantidad()
+            ));
+        }
+
+        PedidoRequest request = new PedidoRequest(
+                usuarioId,
+                detalles
+        );
+
+        PedidoResponse pedido = pedidoService.crear(request);
+
+        carrito.marcarConvertido();
+
+        carritoRepository.save(carrito);
+
+        return pedido;
+    }
+
 }

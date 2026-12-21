@@ -4,6 +4,8 @@ import com.talentotech.ecommerce.dto.CarritoItemRequest;
 import com.talentotech.ecommerce.dto.CarritoResponse;
 import com.talentotech.ecommerce.dto.CantidadCarritoRequest;
 import com.talentotech.ecommerce.service.CarritoService;
+import com.talentotech.ecommerce.dto.PedidoResponse;
+import org.springframework.http.HttpStatus;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -63,4 +65,14 @@ public class CarritoController {
                 )
         );
     }
+
+    @PostMapping("/confirmar")
+    public ResponseEntity<PedidoResponse> confirmarCompra(
+            @PathVariable Long usuarioId) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(carritoService.confirmarCompra(usuarioId));
+    }
+
 }
